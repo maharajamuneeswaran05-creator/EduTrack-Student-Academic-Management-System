@@ -1,0 +1,19 @@
+student_id,semester,subject,marks_obtained,max_marks
+STU2026001,3,Python Programming,94.0,100.0
+STU2026001,3,Data Structures,89.0,100.0
+STU2026001,3,Mathematics,92.0,100.0
+STU2026001,3,Python Lab,48.0,50.0
+STU2026002,3,Python Programming,82.0,100.0
+STU2026002,3,Data Structures,78.0,100.0
+STU2026002,3,Mathematics,85.0,100.0
+STU2026002,3,Python Lab,43.0,50.0
+STU2026003,3,Python Programming,48.0,100.0
+STU2026003,3,Data Structures,34.0,100.0
+STU2026003,3,Mathematics,52.0,100.0
+STU2026003,3,Python Lab,28.0,50.0
+STU2026004,5,Database Management Systems,74.0,100.0
+STU2026004,5,Computer Networks,69.0,100.0
+STU2026004,5,DBMS Lab,39.0,50.0
+STU2026005,3,Python Programming,88.0,100.0
+STU2026005,3,Mathematics,91.0,100.0
+STU2026005,3,Python Lab,46.0,50.0

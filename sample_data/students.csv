@@ -1,0 +1,7 @@
+student_id,full_name,email,phone_number,course,semester,section,admission_date
+STU2026001,Aarav Sharma,aarav.sharma@example.edu,+91-9800000101,B.Tech Computer Science,3,A,2025-08-01
+STU2026002,Meera Nair,meera.nair@example.edu,+91-9800000102,B.Tech Computer Science,3,A,2025-08-01
+STU2026003,Rohan Verma,rohan.verma@example.edu,+91-9800000103,B.Tech Computer Science,3,B,2025-08-02
+STU2026004,Ananya Iyer,ananya.iyer@example.edu,+91-9800000104,BCA,5,A,2024-08-05
+STU2026005,Kabir Patel,kabir.patel@example.edu,+91-9800000105,B.Sc Data Science,3,A,2025-08-03
+STU2026006,Diya Menon,diya.menon@example.edu,+91-9800000106,BCA,5,B,2024-08-06
