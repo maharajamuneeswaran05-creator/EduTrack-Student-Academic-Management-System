@@ -11,7 +11,7 @@
 
 | # | Check | Verification Result | Notes / Evidence |
 | :--- | :--- | :--- | :--- |
-| 1 | Public functions in `BACKEND_INTEGRATION.md` inspected | **Verified** | All 41 functions documented across `backend/*` and `utils/*` inspected line-by-line. |
+| 1 | Public functions in `BACKEND_INTEGRATION.md` inspected | **Verified** | All 42 functions documented across `backend/*` and `utils/*` inspected line-by-line. |
 | 2 | Every documented function exists | **Verified** | 100% of documented functions exist in their target modules. |
 | 3 | Function signatures match documentation | **Verified** | Parameters, keyword-only `*` markers, defaults, and type annotations match source code exactly. |
 | 4 | Return values match documented structures | **Verified** | Predictable plain Python `dict`, `list[dict]`, `float`, `str`, `bool`, `Path`, `pd.DataFrame`. |
@@ -158,6 +158,13 @@ get_attendance_summary(
     end_date: str | date | None = None,
     data_dir: str | Path | None = None,
 ) -> dict[str, Any]
+
+get_subject_attendance_summary(
+    *,
+    start_date: str | date | None = None,
+    end_date: str | date | None = None,
+    data_dir: str | Path | None = None,
+) -> list[dict[str, Any]]
 ```
 
 ### C. Marks Management — `backend/marks.py`
@@ -606,6 +613,7 @@ st.download_button(
 
 ## 9. Known Limitations
 
-1. **Frontend `app.py` pending:** End-to-end Streamlit UI verification remains to be performed once Member 2 adds `app.py`.
-2. **Single-process CSV concurrency:** Atomic writes (`os.replace`) protect against partial writes, but CSV persistence does not provide distributed multi-server locking for high-concurrency multi-process writes.
+1. **Single-process CSV concurrency:** Atomic writes (`os.replace`) protect against partial writes, but CSV persistence does not provide distributed multi-server locking for high-concurrency multi-process writes.
+2. **Daily attendance key granularity:** `attendance.csv` enforces one record per `(student_id, date)`; optional subject/session tags are stored in `remarks` and aggregated via `get_subject_attendance_summary()`.
 3. **Direct low-level helper input validation:** Calling `backend.config.get_subject_max_marks(None)` directly (bypassing `add_marks`/`update_marks`) expects a string `subject`, and `format_student_report_text()` expects a report dict shaped like `generate_student_academic_report()`'s output.
+4. **Frontend integration completed:** Member 2's Streamlit frontend (`app.py`, `frontend/`, `tests/test_frontend.py`) is now implemented and integrated with this backend; see `FRONTEND_INTEGRATION.md` and `USER_GUIDE.md`.

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from datetime import date
 from pathlib import Path
+import re
 from typing import Any, Mapping, Sequence
 
 import numpy as np
@@ -485,3 +486,62 @@ def get_attendance_summary(
         "shortage_count": shortage_count,
         "students": student_summaries,
     }
+
+
+_SUBJECT_TAG_PATTERN = re.compile(r"^\[([^\[\]]+)\]")
+
+
+def _extract_subject_label(remarks: Any) -> str:
+    """Extract an optional leading ``[Subject]`` tag from attendance remarks."""
+    if pd.isna(remarks):
+        return "General / Daily"
+    text = str(remarks).strip()
+    match = _SUBJECT_TAG_PATTERN.match(text)
+    if match:
+        label = match.group(1).strip()
+        if label:
+            return label
+    return "General / Daily"
+
+
+def get_subject_attendance_summary(
+    *,
+    start_date: str | date | None = None,
+    end_date: str | date | None = None,
+    data_dir: str | Path | None = None,
+) -> list[dict[str, Any]]:
+    """Aggregate attendance records by subject/session tag extracted from ``remarks``.
+
+    Untagged daily attendance records are grouped under ``"General / Daily"``.
+    Preserves the existing ``attendance.csv`` schema with zero breaking changes.
+    """
+    df = _filter_date_range(
+        _load_attendance_df(data_dir=data_dir),
+        start_date=start_date,
+        end_date=end_date,
+    )
+    if df.empty:
+        return []
+
+    working = df.copy()
+    working["subject_group"] = working["remarks"].map(_extract_subject_label)
+
+    summaries: list[dict[str, Any]] = []
+    for subject_label, group in working.groupby("subject_group", sort=True):
+        total = int(len(group))
+        present = int((group["status"] == "Present").sum())
+        absent = total - present
+        unique_students = int(group["student_id"].str.upper().nunique())
+        pct = round((present / total) * 100.0, 2) if total > 0 else 0.0
+        summaries.append(
+            {
+                "subject": str(subject_label),
+                "students_covered": unique_students,
+                "total_records": total,
+                "present_records": present,
+                "absent_records": absent,
+                "attendance_percentage": pct,
+            }
+        )
+
+    return summaries

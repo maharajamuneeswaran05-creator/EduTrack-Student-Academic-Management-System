@@ -26,6 +26,7 @@ from backend.attendance import (
     get_attendance_shortage_students,
     get_attendance_summary,
     get_student_attendance,
+    get_subject_attendance_summary,
     record_attendance,
     record_bulk_attendance,
     update_attendance,
@@ -247,6 +248,15 @@ Always catch `EduTrackError` subclasses in Streamlit form handlers:
   ```python
   overall = get_attendance_summary(threshold=75.0)
   student_att = get_attendance_summary("STU2026001", threshold=75.0)
+  ```
+
+#### `get_subject_attendance_summary`
+- **Parameters:** `*, start_date: str | date | None = None`, `end_date: str | date | None = None`, `data_dir: str | Path | None = None`
+- **Return type:** `list[dict[str, Any]]` (grouped by leading `[Subject]` tag in `remarks`, defaulting untagged entries to `"General / Daily"`)
+- **Exceptions:** `ValidationError`, `DataStorageError`
+- **Example:**
+  ```python
+  subject_att = get_subject_attendance_summary()
   ```
 
 ---
