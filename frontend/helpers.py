@@ -230,3 +230,70 @@ def build_dataframe(
         existing = [col for col in column_labels if col in df.columns]
         df = df[existing].rename(columns={col: column_labels[col] for col in existing})
     return df
+
+
+def build_attendance_trend(
+    attendance_records: Sequence[Mapping[str, Any]],
+) -> list[dict[str, Any]]:
+    """Aggregate real attendance records chronologically by date for trend visualization."""
+    if not attendance_records:
+        return []
+    grouped: dict[str, dict[str, int]] = {}
+    for rec in attendance_records:
+        iso_date = str(rec["date"])
+        bucket = grouped.setdefault(iso_date, {"present": 0, "total": 0})
+        bucket["total"] += 1
+        if rec["status"] == "Present":
+            bucket["present"] += 1
+
+    trend: list[dict[str, Any]] = []
+    for iso_date in sorted(grouped.keys()):
+        counts = grouped[iso_date]
+        total = counts["total"]
+        present = counts["present"]
+        absent = total - present
+        pct = round((present / total) * 100.0, 2) if total > 0 else 0.0
+        trend.append(
+            {
+                "date": iso_date,
+                "present": present,
+                "absent": absent,
+                "total": total,
+                "attendance_percentage": pct,
+            }
+        )
+    return trend
+
+
+def build_recent_activity(
+    students: Sequence[Mapping[str, Any]],
+    attendance_records: Sequence[Mapping[str, Any]],
+    *,
+    limit: int = 8,
+) -> list[dict[str, str]]:
+    """Build a chronological feed strictly from persisted attendance and admission dates."""
+    events: list[dict[str, str]] = []
+    for rec in attendance_records:
+        note = f" — {rec['remarks']}" if rec.get("remarks") else ""
+        events.append(
+            {
+                "date": str(rec["date"]),
+                "category": "Attendance",
+                "tone": "success" if rec["status"] == "Present" else "danger",
+                "summary": f"{rec['full_name']} ({rec['student_id']}) marked {rec['status']}{note}",
+            }
+        )
+    for student in students:
+        events.append(
+            {
+                "date": str(student["admission_date"]),
+                "category": "Enrollment",
+                "tone": "info",
+                "summary": (
+                    f"{student['full_name']} ({student['student_id']}) admitted to "
+                    f"{student['course']} (Sem {student['semester']}-{student['section']})"
+                ),
+            }
+        )
+    events.sort(key=lambda item: (item["date"], item["summary"]), reverse=True)
+    return events[: max(1, int(limit))]

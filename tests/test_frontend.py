@@ -530,3 +530,51 @@ def test_subject_attendance_persistence_repeated_submissions_and_missing_files()
     assert at_fresh.metric[3].value == "90.00%"
     assert at_fresh.metric[4].value == "100.00%"
 
+
+def test_pro_design_system_components_trend_and_quick_navigation() -> None:
+    """Verify EduTrack Pro reusable components, HTML escaping, attendance trend, recent activity, and quick nav."""
+    from frontend.charts import plot_attendance_trend
+    from frontend.components import PAGE_ICONS, grade_tone, status_badge_html
+    from frontend.helpers import build_attendance_trend, build_recent_activity
+    import frontend.theme as theme
+
+    assert set(PAGE_ICONS.keys()) == set(PAGES)
+    assert callable(theme.inject_pro_theme)
+    assert grade_tone("A+") == "success"
+    assert grade_tone("B") == "info"
+    assert grade_tone("C") == "warning"
+    assert grade_tone("F") == "danger"
+    assert grade_tone("N/A") == "neutral"
+
+    # HTML escaping inside status badges prevents injection
+    badge_html = status_badge_html("<script>alert(1)</script>", "info")
+    assert "<script>" not in badge_html and "&lt;script&gt;" in badge_html
+
+    # Real attendance trend & recent activity helpers
+    load_sample_data()
+    students = get_all_students()
+    all_att = collect_all_attendance_records(students)
+    trend = build_attendance_trend(all_att)
+    assert len(trend) == 6
+    assert trend[0]["date"] < trend[-1]["date"]
+
+    fig_trend = plot_attendance_trend(trend, threshold=DEFAULT_ATTENDANCE_THRESHOLD)
+    assert isinstance(fig_trend, Figure)
+    plt.close(fig_trend)
+
+    activity = build_recent_activity(students, all_att, limit=5)
+    assert len(activity) == 5
+    assert activity[0]["date"] >= activity[-1]["date"]
+
+    # Dashboard quick-navigation buttons smoothly route without StreamlitAPIException
+    at = _new_app().run()
+    assert not at.exception
+    at.button(key="dash_quick_students").click().run()
+    assert not at.exception
+    assert at.sidebar.radio(key="nav_page").value == "Student Management"
+
+    at.sidebar.radio(key="nav_page").set_value("Dashboard").run()
+    at.button(key="dash_quick_reports").click().run()
+    assert not at.exception
+    assert at.sidebar.radio(key="nav_page").value == "Reports & Exports"
+
